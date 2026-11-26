@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+	    <title>LightPaint Control Panel</title>
+        
+        <link href="css/jquery-ui.min.css" rel="stylesheet">
+        <script src="js/jquery.min.js"></script>
+        <script src="js/jquery-ui.min.js"></script>
+        
+    </head>
+    <body style="background-color: lightgray">
+        <div id="accordion">
+            <h3>Control de Imagen</h3>
+            <div>
+                <div style="display: flex; justify-content: space-between">
+                    <label>Level: <span id="levelLbl"></span></label>
+                    <span>
+                    <input type="checkbox" id="porCanal"><label for="porCanal">por Canal</label>
+                    </span>
+                </div>
+                <div id="level"></div>
+                <br />
+                <label>Multiplicador: <span id="multiplierlLbl"></span></label>
+                <div id="multiplier"></div>
+                <br />
+                <label>Decay: <span id="decayLbl"></span></label>
+                <div id="decay"></div>
+                <br />
+                <button id="clear">Vaciar Imagen</button>
+                <input type="checkbox" id="camara"><label for="camara">Ver Camara</label>
+                <input type="checkbox" id="mirror"><label for="mirror">Espejo Horz.</label>
+                <small style="visibility: hidden;"> (<span id="fps"></span> fps) </small>
+            </div>
+            
+            <h3>Captura de Imagen</h3>
+            <div>
+                <label for="archivo">Codigo de etiqueta:</label><br />
+                <input type="text" id="archivo">
+                <button id="capturar">Capturar</button>
+            </div>
+            
+            <h3>Mostrar Guias</h3>
+            <div>
+                <button class="guia" id="1">1</button>
+                <button class="guia" id="2">2</button>
+                <button class="guia" id="3">3</button>
+                <button class="guia" id="4">4</button>
+                <button class="guia" id="5">5</button>
+                <button class="guia" id="6">6</button>
+                <button class="guia" id="7">7</button>
+                <button class="guia" id="8">8</button>
+                <button class="guia" id="9">9</button>
+                <br/><br/>
+                <button class="guia" id="0">Ocultar Todas</button>
+            </div>
+        </div>
+        
+        <script>
+            // ------------------------ init widgets
+            var _level, _multiplier, _decay;
+            var _camera, _mirror, _archivo, _fps;
+            $(function() {
+                // share context
+                global.controlWindow=window;
+                
+                $("#accordion").accordion({heightStyle: "content", active:2});
+                
+                // --------- camera control
+                
+                _level=$("#level").slider({min:0, max:255, value:global.mainWindow.umbral, slide: sliderChange});
+                $("#levelLbl").text(_level.slider("value"));
+                
+                _multiplier=$("#multiplier").slider({min:0, max:5, value:global.mainWindow.multiplier, step:0.1, slide: sliderChange});
+                $("#multiplierlLbl").text(_multiplier.slider("value"));
+                
+                _decay=$("#decay").slider({min:0, max:10, value:global.mainWindow.decay, step:0.1, slide: sliderChange});
+                $("#decayLbl").text(_decay.slider("value"));
+
+                $("#clear").button().click(function(event){
+                    global.mainWindow.vaciarImagen();
+                });
+                
+                _porCanal=$("#porCanal").click(function(event){
+                    global.mainWindow.porCanal=event.target.checked;
+                });
+                _porCanal[0].checked=(global.mainWindow.porCanal);
+                
+                _camera=$("#camara").button().click(function(event){
+                    if (event.target.checked) {
+                        $(global.mainWindow.cameraElement).show();
+                    } else {
+                        $(global.mainWindow.cameraElement).hide();
+                    }
+
+                });
+                $("#camara")[0].checked=($(global.mainWindow.cameraElement).is(':visible'));
+                _camera.button("refresh");
+                
+                _mirror=$("#mirror").button().click(function(event){
+                    global.mainWindow.toggleMirror(event.target.checked);
+                });
+                $("#mirror")[0].checked=($(global.mainWindow.cameraElement).hasClass("mirror")),
+                _mirror.button("refresh");
+                
+                // ------- capturar
+                
+                _archivo=$("#archivo").change(function(e){
+                    global.mainWindow.archivo=_archivo[0].value;
+                });
+                _archivo[0].value=global.mainWindow.archivo;
+                
+                $("#capturar").button().click(global.mainWindow.capturar);
+                
+                // -------- fps
+                _fps=$("#fps");
+                
+                
+                // -------- guias
+                
+                $(".guia").button().click(function(event){
+                   var valor=$(event.target).closest(".guia").attr("id");
+                   global.mainWindow.mostrarGuia(valor);
+                });
+                
+                $(document).keypress(keypress);
+                $(document).keydown(keydown);
+                
+              });
+
+
+            function sliderChange(event,ui) {
+                if (event.target==_level[0]) {
+                    $("#levelLbl").text(ui.value);
+                    global.mainWindow.umbral=ui.value;
+                }
+                if (event.target==_multiplier[0]) {
+                    $("#multiplierlLbl").text(ui.value);
+                    global.mainWindow.multiplier=ui.value;
+                }
+                if (event.target==_decay[0]) {
+                    $("#decayLbl").text(ui.value);
+                    global.mainWindow.decay=ui.value;
+                }
+            }
+
+            function keypress(e) {
+                if (global.mainWindow.qrmode) e.preventDefault();
+                global.mainWindow.keypress(e);
+                
+            }
+            function keydown(e) {
+                if (global.mainWindow.qrmode) {
+                    return;
+                }
+                if ((e.target!=_archivo[0] || e.which==13) && e.which!=27) {
+                    global.mainWindow.archivo=_archivo[0].value;
+                    global.mainWindow.keydown(e);
+                }
+            }
+
+        </script>
+    </body>
+</html>

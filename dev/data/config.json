@@ -1,0 +1,13 @@
+{
+    "debug": false,
+    "showCamera": false,
+    "stageWidth": 1920,
+    "stageHeight": 1080,
+    "videoWidth": 640,
+    "videoHeight": 480,
+    "umbral": 105,
+    "decay": 10,
+    "multiplier": 2,
+    "mirror": false,
+    "porCanal": false
+}
